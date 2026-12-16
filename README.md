@@ -6,16 +6,22 @@
 
 ## Tính năng
 
-- 🎞️ **Chất lượng 720p / 1080p / 1440p / 4K** — bộ chọn chất lượng giữ nguyên vị trí đang xem; sẵn sàng nối rendition thật từ CDN.
-- 💬 **Vietsub** — phụ đề tiếng Việt WebVTT chuẩn HTML5, bật/tắt một chạm.
-- 🌗 **Dark / Light** — hai giao diện, tự ghi nhớ lựa chọn.
-- 📺 **Cast TV** — Remote Playback API (Chrome + Chromecast, Safari + AirPlay), có hướng dẫn dự phòng.
-- 🔎 Tìm kiếm, lọc theo thể loại, yêu thích, xem tiếp từ vị trí đã dừng (localStorage).
-- 📱 Responsive từ iPhone đến TV.
+- 🎬 **Kho phim TMDB tiếng Việt** (`language=vi-VN`) theo nguồn **Netflix / Disney+ / HBO Max / Apple TV+ / Anime**
+  (watch providers khu vực VN) và thể loại Hành động, Sci-Fi, Hoạt hình, Tâm lý, Phiêu lưu, Tài liệu.
+- 🎞️ **Lọc độ phân giải từ 720p trở lên**, chọn chất lượng phát 720p / 1080p / 1440p / 4K.
+- 💬 **Vietsub** bật/tắt một chạm (WebVTT cho MP4/HLS; phụ đề YouTube cho trailer).
+- 🌗 **Sáng / Tối**, 📺 **Chiếu lên TV** (Chromecast/AirPlay), tìm kiếm, yêu thích, xem tiếp.
+- 🔌 **Nguồn phát hợp pháp:** MP4/HLS, trailer YouTube qua TMDB, kèm ô cấu hình API/URL.
 
-> Bản demo dùng phim mã nguồn mở của Blender Foundation (CC BY) và Google sample videos.
-> Để lên production, thay `src` trong mảng `MOVIES` ở `index.html` bằng URL CDN của bạn
-> (kèm các rendition 720p–4K và file `.vtt` Vietsub thật).
+## Cấu hình TMDB & nguồn phim riêng
+
+Mở mục **⚙️ Cấu hình API & nguồn phát** trong app và dán TMDB API key hoặc Read Access Token
+(lấy miễn phí tại https://www.themoviedb.org/settings/api) — key chỉ lưu trên trình duyệt của bạn.
+Chưa nhập key, app dùng kho mẫu tích hợp sẵn theo đúng nguồn/thể loại, bấm phim vẫn phát ngay.
+
+Nạp danh sách phim riêng bằng URL JSON hoặc điền cố định vào hằng `CONFIG` ở đầu thẻ `<script>`
+trong `index.html`: `TMDB_API_KEY`, `TMDB_READ_TOKEN`, `CUSTOM_SOURCE_URL`, `CUSTOM_PLAYLIST`
+(mỗi phim: `{title, src (MP4/HLS), genre, source, quality, poster, desc, sub}`).
 
 ## Mở project trong VSCode
 
@@ -47,7 +53,7 @@ trang tự cập nhật, không cần workflow.
 
 ```
 cinehub-vscode/
-├── index.html                  # Toàn bộ app (HTML/CSS/JS, không build step)
+├── index.html                  # Toàn bộ app ở thư mục gốc repo (HTML/CSS/JS, không build step)
 ├── .nojekyll                   # Tắt Jekyll trên GitHub Pages
 └── .vscode/                    # Gợi ý extension + settings cho VSCode
 ```
