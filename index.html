@@ -209,7 +209,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:28px 20px;tex
 </main>
 
 <footer>CineHub demo — dữ liệu phim &amp; poster từ TMDB khi đã cấu hình API key (sản phẩm này dùng TMDB API nhưng không được TMDB chứng thực).<br>
-Phim mẫu tích hợp sẵn thuộc Blender Foundation (CC BY) và Google sample videos; trailer thuộc chủ sở hữu tương ứng trên YouTube.</footer>
+Phim mẫu tích hợp sẵn thuộc Blender Foundation (CC BY) phát qua Archive.org/Mux/Unified Streaming; trailer thuộc chủ sở hữu tương ứng trên YouTube.</footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -222,14 +222,20 @@ const CONFIG = {
 };
 /* =========================================================================== */
 
-const SAMPLE = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/";
+/* Nguồn phát demo hợp pháp đang hoạt động (kiểm chứng 2026-12-16).
+   Kho sample cũ của Google (gtv-videos-bucket) đã trả 403 nên không dùng nữa. */
 const DEMO = {
-  bunny: SAMPLE + "BigBuckBunny.mp4", sintel: SAMPLE + "Sintel.mp4",
-  tears: SAMPLE + "TearsOfSteel.mp4", elephants: SAMPLE + "ElephantsDream.mp4",
-  blazes: SAMPLE + "ForBiggerBlazes.mp4", escapes: SAMPLE + "ForBiggerEscapes.mp4",
-  fun: SAMPLE + "ForBiggerFun.mp4", joyrides: SAMPLE + "ForBiggerJoyrides.mp4",
-  meltdowns: SAMPLE + "ForBiggerMeltdowns.mp4"
+  bunny: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4",
+  sintel: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+  tears: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+  elephants: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+  blazes: "https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8",
+  escapes: "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4",
+  fun: "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4",
+  joyrides: "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+  meltdowns: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"
 };
+const FALLBACK_STREAM = DEMO.bunny;
 
 /* Nguồn phát + mã nhà cung cấp TMDB (watch providers, khu vực VN) */
 const SOURCES = [
@@ -504,6 +510,12 @@ async function playStream(m, src){
   makeVietsub(m);
   const saved = Number(localStorage.getItem("cinehub-pos-" + m.id) || 0);
   video.onloadedmetadata = () => { if (saved > 5 && saved < video.duration - 10) video.currentTime = saved; };
+  video.onerror = () => {
+    if (src !== FALLBACK_STREAM){
+      toast("Nguồn phát này không tải được, chuyển sang nguồn dự phòng…");
+      playStream(m, FALLBACK_STREAM);
+    }
+  };
   video.play().catch(() => toast("Bấm nút ▶ trên trình phát để bắt đầu xem."));
 }
 async function playMovie(id){
