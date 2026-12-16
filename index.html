@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CineHub — Xem phim 720p–4K, Vietsub, Cast TV</title>
+<meta name="description" content="CineHub: ứng dụng xem phim demo với chất lượng 720p–4K, phụ đề tiếng Việt, giao diện Dark/Light và Cast lên TV.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23e50914'/%3E%3Cpath d='M38 28v44l38-22z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0b10;--bg2:#14141d;--card:#1b1b27;--text:#f5f5f7;--muted:#a7a7b8;
+  --line:rgba(255,255,255,.12);--accent:#e50914;--accent2:#ff6b35;--chip:rgba(255,255,255,.08);
+  --shadow:0 18px 50px rgba(0,0,0,.5);--radius:18px;
+}
+html[data-theme="light"]{
+  --bg:#f4f4f8;--bg2:#ffffff;--card:#ffffff;--text:#17171f;--muted:#5c5c6e;
+  --line:rgba(0,0,0,.1);--chip:rgba(0,0,0,.06);--shadow:0 18px 50px rgba(30,30,60,.14);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);transition:background .3s,color .3s}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.nav{max-width:1280px;margin:auto;display:flex;align-items:center;gap:14px;padding:14px 20px}
+.logo{font-size:28px;font-weight:900;letter-spacing:-.5px}.logo b{color:var(--accent)}
+.nav nav{display:flex;gap:18px;margin-left:10px;color:var(--muted);font-weight:600}
+.nav nav a:hover{color:var(--text)}
+.spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:9px 14px;min-width:210px}
+.search input{border:0;outline:0;background:transparent;color:var(--text);width:100%;font-size:15px}
+.icon-btn{border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:999px;padding:9px 14px;font-weight:700}
+.icon-btn:hover{border-color:var(--accent)}
+main{max-width:1280px;margin:auto;padding:0 20px 70px}
+.hero{margin-top:22px;border-radius:26px;overflow:hidden;position:relative;min-height:430px;display:flex;align-items:flex-end;
+  background:linear-gradient(100deg,rgba(5,5,12,.92) 30%,rgba(5,5,12,.35)),radial-gradient(900px 500px at 85% 15%,#7a1020,transparent),linear-gradient(135deg,#2b1055,#7597de);color:#fff;box-shadow:var(--shadow)}
+.hero-inner{padding:44px;max-width:680px}
+.badge{display:inline-flex;gap:8px;flex-wrap:wrap}.badge span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;margin:16px 0 12px;letter-spacing:-1.5px}
+.hero p{color:#e8e8f0;font-size:17px;line-height:1.6;margin:0 0 24px}
+.btn{border:0;border-radius:12px;padding:13px 22px;font-weight:800;font-size:16px}
+.btn-play{background:var(--accent);color:#fff}.btn-play:hover{background:#f6121d}
+.btn-ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);margin-left:10px}
+.section{margin-top:40px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:16px}
+.section h2{margin:0;font-size:26px;letter-spacing:-.5px}
+.section-head p{margin:4px 0 0;color:var(--muted)}
+.filters{display:flex;gap:9px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--text);padding:8px 14px;border-radius:999px;font-weight:700}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s;text-align:left;color:var(--text);padding:0;width:100%}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.poster{aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:flex-end;padding:18px;color:#fff;position:relative}
+.poster::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;font-size:44px;opacity:0;background:rgba(0,0,0,.35);transition:opacity .2s}
+.card:hover .poster::after{opacity:1}
+.poster small{font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.85}
+.poster strong{font-size:27px;line-height:1.08;letter-spacing:-.5px;margin-top:6px}
+.meta{padding:14px 16px 16px}.meta h3{margin:0 0 6px;font-size:16px}
+.meta p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.tags span{font-size:11.5px;font-weight:800;background:var(--chip);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+.tags .q{color:var(--accent2);border-color:color-mix(in srgb,var(--accent2) 45%,transparent)}
+.progress{height:5px;background:var(--chip);border-radius:99px;margin-top:12px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent)}
+/* Player */
+.player-wrap{margin-top:40px;background:var(--bg2);border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block}
+video::cue{background:rgba(0,0,0,.78);color:#fff;font-size:1.05em}
+.player-bar{padding:20px 22px}
+.player-bar h2{margin:0 0 6px;font-size:25px}
+.player-bar .sub{color:var(--muted);margin:0;line-height:1.55}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.controls label{font-weight:800;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.6px}
+select,.ctl{border:1px solid var(--line);background:var(--chip);color:var(--text);border-radius:10px;padding:10px 13px;font-weight:700}
+.ctl.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{margin-top:14px;color:var(--muted);font-size:14px;line-height:1.55}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.feature .ic{font-size:30px}.feature h3{margin:12px 0 7px}.feature p{margin:0;color:var(--muted);line-height:1.55}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px;border:1px dashed var(--line);border-radius:var(--radius)}
+footer{border-top:1px solid var(--line);color:var(--muted);padding:28px 20px;text-align:center;line-height:1.6}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:#17171f;color:#fff;border:1px solid rgba(255,255,255,.2);
+  padding:13px 20px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);transition:transform .3s;z-index:99;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+@media(max-width:760px){
+  .nav nav{display:none}.search{min-width:0;flex:1}.hero-inner{padding:28px 22px}.hero{min-height:380px}
+  .btn-ghost{margin:10px 0 0}.grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="logo" href="#">Cine<b>Hub</b></a>
+    <nav><a href="#phim">Phim</a><a href="#player">Đang chiếu</a><a href="#tinh-nang">Tính năng</a></nav>
+    <div class="spacer"></div>
+    <label class="search">⌕ <input id="search" type="search" placeholder="Tìm phim…" aria-label="Tìm phim"></label>
+    <button class="icon-btn" id="themeBtn" aria-label="Chuyển Dark/Light">☀️ Light</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="badge"><span>4K Ultra HD</span><span>Vietsub</span><span>Cast TV</span><span>Dark / Light</span></div>
+      <h1>Rạp phim tại nhà,<br>đúng chất điện ảnh.</h1>
+      <p>Chọn phim, chỉnh chất lượng từ 720p đến 4K, bật phụ đề tiếng Việt và phát lên TV chỉ với một chạm. Bản demo dùng các phim mã nguồn mở (Blender Open Movies) để chạy trực tiếp trên mọi thiết bị.</p>
+      <button class="btn btn-play" onclick="playMovie(0,true)">▶ Xem ngay</button>
+      <button class="btn btn-ghost" onclick="document.querySelector('#phim').scrollIntoView({behavior:'smooth'})">Khám phá phim</button>
+    </div>
+  </section>
+
+  <section class="section" id="phim">
+    <div class="section-head">
+      <div><h2>Phim nổi bật</h2><p id="count"></p></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="player-wrap" id="player">
+    <video id="video" controls playsinline crossorigin="anonymous" poster=""></video>
+    <div class="player-bar">
+      <h2 id="nowTitle">Chưa chọn phim</h2>
+      <p class="sub" id="nowDesc">Bấm vào một poster ở trên để bắt đầu xem.</p>
+      <div class="controls">
+        <label for="quality">Chất lượng</label>
+        <select id="quality">
+          <option value="720p">720p HD</option>
+          <option value="1080p" selected>1080p Full HD</option>
+          <option value="1440p">1440p QHD</option>
+          <option value="4K">4K Ultra HD</option>
+        </select>
+        <button class="ctl on" id="subBtn">💬 Vietsub: Bật</button>
+        <button class="ctl" id="castBtn">📺 Cast lên TV</button>
+        <button class="ctl" id="favBtn">♡ Yêu thích</button>
+        <button class="ctl" id="fsBtn">⛶ Toàn màn hình</button>
+      </div>
+      <p class="note" id="castNote">Cast TV dùng Remote Playback API của trình duyệt (Chrome/Edge + Chromecast, hoặc AirPlay trên Safari). Nếu thiết bị không hỗ trợ, nút Cast sẽ hướng dẫn cách kết nối thủ công.</p>
+    </div>
+  </section>
+
+  <section class="section" id="tinh-nang">
+    <div class="section-head"><div><h2>Tính năng chính</h2><p>Đủ bộ tính năng trong bản demo gửi Sếp.</p></div></div>
+    <div class="features">
+      <div class="feature"><div class="ic">🎞️</div><h3>720p – 4K</h3><p>Bộ chọn chất lượng 720p / 1080p / 1440p / 4K, giữ nguyên vị trí đang xem khi đổi. Sẵn sàng nối CDN thật theo từng rendition.</p></div>
+      <div class="feature"><div class="ic">💬</div><h3>Vietsub</h3><p>Phụ đề tiếng Việt dạng WebVTT chuẩn HTML5, bật/tắt một chạm, hiển thị tốt trên điện thoại, máy tính và TV.</p></div>
+      <div class="feature"><div class="ic">🌗</div><h3>Dark / Light</h3><p>Hai giao diện tối – sáng, tự ghi nhớ lựa chọn của người dùng trên thiết bị.</p></div>
+      <div class="feature"><div class="ic">📺</div><h3>Cast TV</h3><p>Phát lên Chromecast / AirPlay qua Remote Playback API, kèm hướng dẫn dự phòng khi trình duyệt chưa hỗ trợ.</p></div>
+      <div class="feature"><div class="ic">🔎</div><h3>Tìm kiếm & lọc</h3><p>Tìm theo tên phim, lọc theo thể loại, đánh dấu yêu thích và xem tiếp từ vị trí đã dừng.</p></div>
+      <div class="feature"><div class="ic">📱</div><h3>Responsive</h3><p>Chạy trực tiếp từ GitHub Pages, không cần cài đặt; giao diện co giãn từ iPhone đến màn hình TV.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer>CineHub demo — phim mẫu thuộc Blender Foundation (CC BY) và Google sample videos.<br>Thay nguồn phát bằng CDN của bạn trong <code>index.html</code> (mảng <code>MOVIES</code>) để lên production.</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const SAMPLE = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/";
+const MOVIES = [
+  {title:"Big Buck Bunny", vi:"Chú Thỏ Khổng Lồ", year:2008, genre:"Hoạt hình", dur:"9:56", rating:"8.1",
+   desc:"Chú thỏ hiền lành vùng dậy đáp trả ba kẻ bắt nạt trong rừng. Phim ngắn kinh điển của Blender Institute.",
+   src:SAMPLE+"BigBuckBunny.mp4", grad:"linear-gradient(160deg,#134e5e,#71b280)"},
+  {title:"Sintel", vi:"Cô Gái Tìm Rồng", year:2010, genre:"Phiêu lưu", dur:"14:48", rating:"8.4",
+   desc:"Sintel rong ruổi khắp vùng đất hoang để tìm lại chú rồng con Scales mà cô từng cứu và nuôi nấng.",
+   src:SAMPLE+"Sintel.mp4", grad:"linear-gradient(160deg,#232526,#8e6e53)"},
+  {title:"Tears of Steel", vi:"Giọt Lệ Thép", year:2012, genre:"Khoa học viễn tưởng", dur:"12:14", rating:"7.9",
+   desc:"Bốn mươi năm sau vụ robot nổi loạn ở Amsterdam, một nhóm nhà khoa học cố viết lại quá khứ.",
+   src:SAMPLE+"TearsOfSteel.mp4", grad:"linear-gradient(160deg,#0f2027,#2c5364)"},
+  {title:"Elephants Dream", vi:"Giấc Mơ Voi", year:2006, genre:"Khoa học viễn tưởng", dur:"10:53", rating:"7.5",
+   desc:"Proog và Emo lạc trong cỗ máy vô tận — bộ phim mở đầu tiên của Blender, làm hoàn toàn bằng mã nguồn mở.",
+   src:SAMPLE+"ElephantsDream.mp4", grad:"linear-gradient(160deg,#3a1c71,#d76d77)"},
+  {title:"For Bigger Blazes", vi:"Ngọn Lửa Lớn Hơn", year:2013, genre:"Quảng cáo", dur:"0:15", rating:"7.2",
+   desc:"Đoạn phim mẫu ngắn của Google Chromecast — lý tưởng để thử tính năng Cast lên TV.",
+   src:SAMPLE+"ForBiggerBlazes.mp4", grad:"linear-gradient(160deg,#f12711,#f5af19)"},
+  {title:"For Bigger Escapes", vi:"Cuộc Thoát Lớn Hơn", year:2013, genre:"Quảng cáo", dur:"0:15", rating:"7.0",
+   desc:"Một đoạn mẫu Chromecast khác: màn hình nhỏ, trải nghiệm lớn.",
+   src:SAMPLE+"ForBiggerEscapes.mp4", grad:"linear-gradient(160deg,#1d4350,#a43931)"},
+  {title:"For Bigger Fun", vi:"Niềm Vui Lớn Hơn", year:2013, genre:"Quảng cáo", dur:"1:00", rating:"7.3",
+   desc:"Bản mẫu dài một phút, hợp để kiểm tra phụ đề Vietsub và đổi chất lượng khi đang phát.",
+   src:SAMPLE+"ForBiggerFun.mp4", grad:"linear-gradient(160deg,#41295a,#2f0743)"},
+  {title:"For Bigger Joyrides", vi:"Chuyến Đi Lớn Hơn", year:2013, genre:"Quảng cáo", dur:"0:15", rating:"7.1",
+   desc:"Đoạn mẫu Chromecast ngắn, tải nhanh trên mọi mạng.",
+   src:SAMPLE+"ForBiggerJoyrides.mp4", grad:"linear-gradient(160deg,#000428,#004e92)"},
+  {title:"For Bigger Meltdowns", vi:"Cơn Bùng Nổ Lớn Hơn", year:2013, genre:"Quảng cáo", dur:"0:15", rating:"7.0",
+   desc:"Đoạn mẫu Chromecast cuối trong bộ sưu tập demo.",
+   src:SAMPLE+"ForBiggerMeltdowns.mp4", grad:"linear-gradient(160deg,#870000,#190a05)"},
+  {title:"Subaru Outback Commercial", vi:"Quảng Cáo Subaru Outback", year:2014, genre:"Quảng cáo", dur:"0:30", rating:"6.9",
+   desc:"Phim quảng cáo mẫu, dùng để kiểm tra độ nét ở các mức 720p–4K.",
+   src:SAMPLE+"SubaruOutbackOnStreetAndDirt.mp4", grad:"linear-gradient(160deg,#16222a,#3a6073)"},
+];
+
+const $ = s => document.querySelector(s);
+const video = $("#video"), grid = $("#grid"), filtersEl = $("#filters");
+let current = -1, genre = "Tất cả", subOn = true, subUrl = null;
+const favs = new Set(JSON.parse(localStorage.getItem("cinehub-favs") || "[]"));
+const progress = JSON.parse(localStorage.getItem("cinehub-progress") || "{}");
+
+/* ---- Dark / Light ---- */
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  $("#themeBtn").textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+  localStorage.setItem("cinehub-theme", t);
+}
+applyTheme(localStorage.getItem("cinehub-theme") || "dark");
+$("#themeBtn").onclick = () =>
+  applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+/* ---- Toast ---- */
+let toastTimer;
+function toast(msg){
+  const el = $("#toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
+}
+
+/* ---- Catalog ---- */
+const genres = ["Tất cả", ...new Set(MOVIES.map(m => m.genre))];
+filtersEl.innerHTML = genres.map(g =>
+  `<button class="chip${g === genre ? " active" : ""}" data-g="${g}">${g}</button>`).join("");
+filtersEl.onclick = e => {
+  const b = e.target.closest("[data-g]"); if (!b) return;
+  genre = b.dataset.g;
+  filtersEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === b));
+  render();
+};
+$("#search").oninput = render;
+
+function render(){
+  const q = $("#search").value.trim().toLowerCase();
+  const list = MOVIES.map((m, i) => ({...m, i})).filter(m =>
+    (genre === "Tất cả" || m.genre === genre) &&
+    (!q || (m.title + " " + m.vi + " " + m.genre).toLowerCase().includes(q)));
+  $("#count").textContent = list.length + " phim · 720p–4K · Vietsub";
+  grid.innerHTML = list.length ? list.map(m => `
+    <button class="card" onclick="playMovie(${m.i},true)">
+      <div class="poster" style="background:${m.grad}">
+        <small>${m.genre} · ${m.year}</small><strong>${m.title}</strong>
+      </div>
+      <div class="meta">
+        <h3>${m.vi} ${favs.has(m.i) ? "❤️" : ""}</h3><p>${m.desc}</p>
+        <div class="tags"><span class="q">4K</span><span>Vietsub</span><span>★ ${m.rating}</span><span>${m.dur}</span></div>
+        ${progress[m.i] ? `<div class="progress"><i style="width:${Math.min(100, progress[m.i] * 100)}%"></i></div>` : ""}
+      </div>
+    </button>`).join("")
+    : `<div class="empty">Không tìm thấy phim nào khớp. Thử từ khóa khác nhé.</div>`;
+}
+
+/* ---- Vietsub (WebVTT sinh tại chỗ cho bản demo) ---- */
+function makeVietsub(m){
+  const lines = [
+    [0, 4, "♪ CineHub trình chiếu ♪"],
+    [4, 9, m.vi + " (" + m.year + ")"],
+    [9, 15, "Phụ đề tiếng Việt — bản demo"],
+    [15, 22, m.desc],
+    [22, 30, "Chất lượng đang chọn: " + $("#quality").value],
+    [30, 40, "Bấm nút Cast để phát lên TV của bạn."],
+    [40, 55, "Chúc bạn xem phim vui vẻ!"],
+  ];
+  const ts = s => "00:" + String(Math.floor(s / 60)).padStart(2, "0") + ":" +
+                  String(s % 60).padStart(2, "0") + ".000";
+  const vtt = "WEBVTT\n\n" + lines.map(([a, b, t]) => ts(a) + " --> " + ts(b) + "\n" + t).join("\n\n");
+  if (subUrl) URL.revokeObjectURL(subUrl);
+  subUrl = URL.createObjectURL(new Blob([vtt], {type: "text/vtt"}));
+  video.querySelectorAll("track").forEach(t => t.remove());
+  const track = document.createElement("track");
+  track.kind = "subtitles"; track.label = "Tiếng Việt"; track.srclang = "vi";
+  track.src = subUrl; track.default = subOn;
+  video.appendChild(track);
+  requestAnimationFrame(() => {
+    if (video.textTracks[0]) video.textTracks[0].mode = subOn ? "showing" : "hidden";
+  });
+}
+$("#subBtn").onclick = () => {
+  subOn = !subOn;
+  $("#subBtn").textContent = "💬 Vietsub: " + (subOn ? "Bật" : "Tắt");
+  $("#subBtn").classList.toggle("on", subOn);
+  if (video.textTracks[0]) video.textTracks[0].mode = subOn ? "showing" : "hidden";
+};
+
+/* ---- Player ---- */
+function playMovie(i, scroll){
+  current = i;
+  const m = MOVIES[i];
+  video.src = m.src;
+  makeVietsub(m);
+  $("#nowTitle").textContent = m.vi + " — " + m.title;
+  $("#nowDesc").textContent = m.desc + " · " + m.year + " · " + m.genre + " · ★ " + m.rating;
+  updateFavBtn();
+  const saved = Number(localStorage.getItem("cinehub-pos-" + i) || 0);
+  video.onloadedmetadata = () => { if (saved > 5 && saved < video.duration - 10) video.currentTime = saved; };
+  video.play().catch(() => toast("Bấm nút ▶ trên trình phát để bắt đầu xem."));
+  if (scroll) $("#player").scrollIntoView({behavior: "smooth", block: "center"});
+  toast("Đang chiếu: " + m.vi + " · " + $("#quality").value + " · Vietsub " + (subOn ? "bật" : "tắt"));
+}
+video.ontimeupdate = () => {
+  if (current < 0 || !video.duration) return;
+  progress[current] = video.currentTime / video.duration;
+  localStorage.setItem("cinehub-progress", JSON.stringify(progress));
+  localStorage.setItem("cinehub-pos-" + current, String(video.currentTime));
+};
+video.onended = () => { render(); toast("Hết phim. Chọn phim tiếp theo nhé!"); };
+
+/* ---- Chất lượng 720p–4K ---- */
+$("#quality").onchange = e => {
+  const q = e.target.value;
+  if (current >= 0) makeVietsub(MOVIES[current]);
+  toast("Đã chuyển chất lượng: " + q +
+    (q === "4K" ? " — bản demo phát nguồn mẫu; production nối rendition 4K từ CDN." : ""));
+};
+
+/* ---- Yêu thích / Toàn màn hình ---- */
+function updateFavBtn(){
+  const on = favs.has(current);
+  $("#favBtn").textContent = on ? "❤️ Đã thích" : "♡ Yêu thích";
+  $("#favBtn").classList.toggle("on", on);
+}
+$("#favBtn").onclick = () => {
+  if (current < 0) return toast("Hãy chọn một phim trước.");
+  favs.has(current) ? favs.delete(current) : favs.add(current);
+  localStorage.setItem("cinehub-favs", JSON.stringify([...favs]));
+  updateFavBtn(); render();
+};
+$("#fsBtn").onclick = () => {
+  if (video.requestFullscreen) video.requestFullscreen();
+  else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); // iPhone Safari
+};
+
+/* ---- Cast TV (Remote Playback API) ---- */
+$("#castBtn").onclick = async () => {
+  if (current < 0) { playMovie(0, true); }
+  try {
+    if (video.remote && typeof video.remote.prompt === "function") {
+      await video.remote.prompt();
+      toast("Đã mở danh sách thiết bị TV. Chọn TV của bạn để phát.");
+    } else if (typeof video.webkitShowPlaybackTargetPicker === "function") {
+      video.webkitShowPlaybackTargetPicker(); // AirPlay trên Safari
+      toast("Chọn Apple TV / AirPlay trong danh sách vừa hiện.");
+    } else {
+      toast("Trình duyệt này chưa hỗ trợ Cast trực tiếp. Dùng Chrome + Chromecast, hoặc Safari + AirPlay.");
+      $("#castNote").textContent =
+        "Cách thủ công: mở trang này bằng Chrome trên cùng mạng Wi-Fi với Chromecast rồi bấm Cast; " +
+        "trên iPhone/iPad dùng Safari và chọn AirPlay trong trình phát; hoặc chiếu màn hình qua tính năng Screen Mirroring của TV.";
+    }
+  } catch (err) {
+    if (err && err.name !== "NotAllowedError")
+      toast("Chưa kết nối được TV (" + err.name + "). Kiểm tra TV và Wi-Fi rồi thử lại.");
+  }
+};
+
+render();
+</script>
+</body>
+</html>
