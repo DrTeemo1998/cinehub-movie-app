@@ -1,0 +1,4 @@
+{
+  "_huong_dan": "Khai luồng phát hợp pháp riêng tại đây. Phim TMDB có tmdbId trùng sẽ ưu tiên phát src (MP4/HLS) kèm sub Vietsub; không khai thì app tự phát trailer qua /movie/{id}/videos. Mục không có tmdbId sẽ thành phim riêng trong kho. Ví dụ: {\"tmdbId\": 693134, \"src\": \"https://cdn-cua-ban/phim.m3u8\", \"quality\": 2160, \"sub\": \"https://cdn-cua-ban/vietsub.vtt\"}",
+  "movies": []
+}

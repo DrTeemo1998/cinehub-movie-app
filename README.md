@@ -19,6 +19,13 @@ Mở mục **⚙️ Cấu hình API & nguồn phát** trong app và dán TMDB AP
 (lấy miễn phí tại https://www.themoviedb.org/settings/api) — key chỉ lưu trên trình duyệt của bạn.
 Chưa nhập key, app dùng kho mẫu tích hợp sẵn theo đúng nguồn/thể loại, bấm phim vẫn phát ngay.
 
+App tự gọi `/genre/movie/list` và `/watch/providers/movie` (khu vực VN) để lấy đúng thể loại và mã nguồn
+Netflix / Disney+ / HBO Max / Apple TV+, rồi kéo phim qua `discover/movie?language=vi-VN`.
+Khi bấm phim TMDB, app ưu tiên luồng hợp pháp khai trong `movies.json` ở thư mục gốc
+(`{"movies":[{"tmdbId":123,"src":"https://…/phim.m3u8","quality":2160,"sub":"https://…/vietsub.vtt"}]}`),
+không có thì tự gọi `/movie/{id}/videos` phát trailer HD chính thức kèm phụ đề.
+Nút **＋ Thêm nguồn** mở ô cấu hình, nút **📁 Chọn video từ máy** phát file video ngay trên thiết bị.
+
 Nạp danh sách phim riêng bằng URL JSON hoặc điền cố định vào hằng `CONFIG` ở đầu thẻ `<script>`
 trong `index.html`: `TMDB_API_KEY`, `TMDB_READ_TOKEN`, `CUSTOM_SOURCE_URL`, `CUSTOM_PLAYLIST`
 (mỗi phim: `{title, src (MP4/HLS), genre, source, quality, poster, desc, sub}`).

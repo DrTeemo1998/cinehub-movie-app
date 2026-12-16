@@ -139,7 +139,17 @@ footer{border-top:1px solid var(--line);color:var(--muted);padding:28px 20px;tex
         <option value="1440">1440p trở lên</option>
         <option value="2160">4K</option>
       </select>
+      <label for="sortBy" style="font-weight:800;color:var(--muted)">Sắp xếp</label>
+      <select id="sortBy">
+        <option value="popularity.desc" selected>Phổ biến nhất</option>
+        <option value="primary_release_date.desc">Mới nhất</option>
+        <option value="vote_average.desc">Điểm cao nhất</option>
+      </select>
       <button class="chip" id="reloadBtn">↻ Nạp lại từ TMDB</button>
+      <button class="chip" id="addSourceBtn">＋ Thêm nguồn</button>
+      <button class="chip" id="localVideoBtn">📁 Chọn video từ máy</button>
+      <input id="localVideoInput" type="file" accept="video/*,.mkv,.m3u8" hidden>
+      <input id="localSubInput" type="file" accept=".vtt,.srt" hidden>
     </div>
     <div class="status" id="status"></div>
     <div class="grid" id="grid"></div>
@@ -257,7 +267,8 @@ const GENRES = [
   {id:"documentary",label:"Tài liệu",       tmdb:99}
 ];
 const GENRE_LABEL = Object.fromEntries(GENRES.map(g => [g.id, g.label]));
-const SOURCE_LABEL = Object.fromEntries(SOURCES.map(s => [s.id, s.label]));
+const SOURCE_LABEL = {...Object.fromEntries(SOURCES.map(s => [s.id, s.label])), local: "Máy của bạn"};
+let tmdbGenreNames = {}, tmdbProviderIds = {}, movieSources = {};
 
 /* Kho mẫu tích hợp sẵn (khi chưa có TMDB key): bấm là phát ngay nguồn hợp pháp.
    quality = độ phân giải tối đa của bản phát demo/trailer. */
@@ -343,6 +354,27 @@ $("#genres").onclick = e => {
 $("#search").oninput = render;
 $("#minQuality").onchange = render;
 $("#reloadBtn").onclick = () => loadCatalog(true);
+$("#sortBy").onchange = () => loadCatalog(true);
+$("#addSourceBtn").onclick = () => {
+  document.querySelector("#cau-hinh").scrollIntoView({behavior: "smooth"});
+  setTimeout(() => $("#customUrl").focus(), 500);
+  toast("Dán TMDB API key hoặc URL danh sách phim (JSON) rồi bấm Lưu & nạp kho phim.");
+};
+$("#localVideoBtn").onclick = () => $("#localVideoInput").click();
+$("#localVideoInput").onchange = e => {
+  const file = e.target.files[0]; if (!file) return;
+  const entry = {
+    id: "local-" + Date.now(), title: file.name.replace(/\.[^.]+$/, ""), vi: file.name.replace(/\.[^.]+$/, ""),
+    year: new Date().getFullYear(), source: "local", genre: "drama", quality: 2160, rating: "—",
+    desc: "Video chọn từ máy của bạn (" + (file.size / 1048576).toFixed(1) + " MB). Chỉ phát trên thiết bị này, không tải lên máy chủ.",
+    poster: "", grad: "linear-gradient(160deg,#134e5e,#71b280)", src: URL.createObjectURL(file)
+  };
+  catalog = [entry, ...catalog];
+  sourceId = "all"; genreId = "all"; renderFilters(); render();
+  playMovie(entry.id);
+  toast("Đang phát video từ máy của bạn.");
+  e.target.value = "";
+};
 
 /* ---------- TMDB ---------- */
 async function tmdb(path, params = {}){
@@ -358,29 +390,59 @@ async function tmdb(path, params = {}){
   return res.json();
 }
 
+async function ensureTmdbMeta(){
+  if (Object.keys(tmdbProviderIds).length) return;
+  const [genreData, providerData] = await Promise.all([
+    tmdb("/genre/movie/list"),
+    tmdb("/watch/providers/movie", {watch_region: "VN"})
+  ]);
+  for (const g of genreData.genres || []) tmdbGenreNames[g.id] = g.name;
+  const match = (names) => {
+    const hit = (providerData.results || []).find(pr =>
+      names.some(n => pr.provider_name.toLowerCase() === n));
+    return hit ? hit.provider_id : null;
+  };
+  tmdbProviderIds = {
+    netflix: match(["netflix"]),
+    disney: match(["disney plus", "disney+"]),
+    hbo: match(["max", "hbo max"]),
+    apple: match(["apple tv plus", "apple tv+", "apple tv"])
+  };
+  for (const src of SOURCES) if (tmdbProviderIds[src.id]) src.provider = tmdbProviderIds[src.id];
+}
+
 async function fetchTmdbCatalog(){
+  await ensureTmdbMeta();
   const source = SOURCES.find(s => s.id === sourceId);
   const genre = GENRES.find(g => g.id === genreId);
-  const base = {sort_by: "popularity.desc", include_adult: "false", watch_region: "VN"};
+  const sort = $("#sortBy").value;
+  const base = {sort_by: sort, include_adult: "false", watch_region: "VN",
+                "primary_release_date.lte": new Date().toISOString().slice(0, 10)};
+  if (sort !== "popularity.desc") base["vote_count.gte"] = 50;
   if (source.provider) base.with_watch_providers = source.provider;
   if (source.anime){ base.with_genres = 16; base.with_original_language = "ja"; }
   else if (genre.tmdb) base.with_genres = genre.tmdb;
   if (source.anime && genre.tmdb && genre.tmdb !== 16) base.with_genres = "16," + genre.tmdb;
-  const pages = await Promise.all([1, 2].map(p => tmdb("/discover/movie", {...base, page: p})));
+  const pages = await Promise.all([1, 2, 3].map(p => tmdb("/discover/movie", {...base, page: p})));
   const seen = new Set(), out = [];
   for (const page of pages) for (const m of page.results || []){
     if (seen.has(m.id)) continue; seen.add(m.id);
     const g = GENRES.find(x => x.tmdb && (m.genre_ids || []).includes(x.tmdb));
+    const own = movieSources[m.id];
     out.push({
       id: "tmdb-" + m.id, tmdbId: m.id,
       title: m.original_title || m.title, vi: m.title,
       year: (m.release_date || "").slice(0, 4) || "—",
       source: sourceId === "all" ? (source.anime ? "anime" : "netflix") : sourceId,
       genre: source.anime ? "animation" : (g ? g.id : (genreId === "all" ? "drama" : genreId)),
-      quality: 2160, rating: m.vote_average ? m.vote_average.toFixed(1) : "—",
+      genreNames: (m.genre_ids || []).map(id => tmdbGenreNames[id]).filter(Boolean).join(", "),
+      quality: Number(own && own.quality) || 2160,
+      rating: m.vote_average ? m.vote_average.toFixed(1) : "—",
       desc: m.overview || "Chưa có mô tả tiếng Việt trên TMDB.",
       poster: m.poster_path ? "https://image.tmdb.org/t/p/w500" + m.poster_path : "",
-      grad: "linear-gradient(160deg,#232526,#414345)", src: "", trailerOnly: true
+      grad: "linear-gradient(160deg,#232526,#414345)",
+      src: (own && (own.src || own.url)) || "", sub: (own && own.sub) || "",
+      trailerOnly: !(own && (own.src || own.url))
     });
   }
   return out;
@@ -388,6 +450,18 @@ async function fetchTmdbCatalog(){
 
 async function fetchCustom(){
   const items = [...(CONFIG.CUSTOM_PLAYLIST || [])];
+  try {
+    const res = await fetch("movies.json", {cache: "no-store"});
+    if (res.ok){
+      const data = await res.json();
+      const list = Array.isArray(data) ? data : data.movies || [];
+      movieSources = {};
+      for (const entry of list){
+        if (entry.tmdbId) movieSources[entry.tmdbId] = entry;
+        else items.push(entry);
+      }
+    }
+  } catch (e) { /* chưa có movies.json thì bỏ qua */ }
   if (cfg.customUrl()){
     const res = await fetch(cfg.customUrl());
     if (!res.ok) throw new Error("Custom URL " + res.status);
@@ -450,7 +524,7 @@ function render(){
       </div>
       <div class="meta">
         <h3>${esc(m.vi || m.title)} ${favs.has(m.id) ? "❤️" : ""}</h3><p>${esc(m.desc)}</p>
-        <div class="tags"><span class="q">${qualityLabel(m.quality)}</span><span>Vietsub</span><span>${esc(GENRE_LABEL[m.genre] || m.genre)}</span><span>★ ${esc(m.rating)}</span></div>
+        <div class="tags"><span class="q">${qualityLabel(m.quality)}</span><span>Vietsub</span><span>${esc(m.genreNames || GENRE_LABEL[m.genre] || m.genre)}</span><span>★ ${esc(m.rating)}</span></div>
         ${progress[m.id] ? `<div class="progress"><i style="width:${Math.min(100, progress[m.id] * 100)}%"></i></div>` : ""}
       </div>
     </button>`).join("")
