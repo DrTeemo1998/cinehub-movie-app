@@ -225,7 +225,7 @@ Phim mẫu tích hợp sẵn thuộc Blender Foundation (CC BY) phát qua Archiv
 <script>
 /* ================= CẤU HÌNH CỐ ĐỊNH (điền tại đây nếu muốn) ================= */
 const CONFIG = {
-  TMDB_API_KEY: "",        // API key v3 của themoviedb.org
+  TMDB_API_KEY: "458c866778f4cc822e6c44e41de3846d", // API key v3 của themoviedb.org (chủ repo cung cấp)
   TMDB_READ_TOKEN: "",     // hoặc Read Access Token v4 (Bearer)
   CUSTOM_SOURCE_URL: "",   // URL JSON danh sách phim riêng
   CUSTOM_PLAYLIST: []      // hoặc gắn thẳng: [{title,src,genre,source,quality,poster,desc,sub}]
@@ -394,7 +394,7 @@ async function ensureTmdbMeta(){
   if (Object.keys(tmdbProviderIds).length) return;
   const [genreData, providerData] = await Promise.all([
     tmdb("/genre/movie/list"),
-    tmdb("/watch/providers/movie", {watch_region: "VN"})
+    tmdb("/watch/providers/movie", {watch_region: "US"}) /* TMDB chưa có dữ liệu nhà cung cấp cho VN */
   ]);
   for (const g of genreData.genres || []) tmdbGenreNames[g.id] = g.name;
   const match = (names) => {
@@ -416,7 +416,7 @@ async function fetchTmdbCatalog(){
   const source = SOURCES.find(s => s.id === sourceId);
   const genre = GENRES.find(g => g.id === genreId);
   const sort = $("#sortBy").value;
-  const base = {sort_by: sort, include_adult: "false", watch_region: "VN",
+  const base = {sort_by: sort, include_adult: "false", watch_region: "US",
                 "primary_release_date.lte": new Date().toISOString().slice(0, 10)};
   if (sort !== "popularity.desc") base["vote_count.gte"] = 50;
   if (source.provider) base.with_watch_providers = source.provider;
@@ -487,7 +487,7 @@ async function loadCatalog(force){
       const live = await fetchTmdbCatalog();
       catalog = [...custom, ...live];
       tmdbLive = true;
-      status.innerHTML = `✅ <b>TMDB trực tiếp (vi-VN)</b> — ${live.length} phim cho nguồn <b>${esc(SOURCE_LABEL[sourceId])}</b>` +
+      status.innerHTML = `✅ <b>TMDB trực tiếp (nội dung vi-VN; nhà cung cấp theo khu vực US vì TMDB chưa có dữ liệu VN)</b> — ${live.length} phim cho nguồn <b>${esc(SOURCE_LABEL[sourceId])}</b>` +
         (genreId !== "all" ? `, thể loại <b>${esc(GENRE_LABEL[genreId])}</b>` : "") +
         `. Bấm phim để phát trailer YouTube/TMDB; phim riêng (MP4/HLS) phát trực tiếp kèm Vietsub.`;
     } catch (e) {

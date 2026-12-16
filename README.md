@@ -7,7 +7,7 @@
 ## Tính năng
 
 - 🎬 **Kho phim TMDB tiếng Việt** (`language=vi-VN`) theo nguồn **Netflix / Disney+ / HBO Max / Apple TV+ / Anime**
-  (watch providers khu vực VN) và thể loại Hành động, Sci-Fi, Hoạt hình, Tâm lý, Phiêu lưu, Tài liệu.
+  (watch providers; nội dung vi-VN) và thể loại Hành động, Sci-Fi, Hoạt hình, Tâm lý, Phiêu lưu, Tài liệu.
 - 🎞️ **Lọc độ phân giải từ 720p trở lên**, chọn chất lượng phát 720p / 1080p / 1440p / 4K.
 - 💬 **Vietsub** bật/tắt một chạm (WebVTT cho MP4/HLS; phụ đề YouTube cho trailer).
 - 🌗 **Sáng / Tối**, 📺 **Chiếu lên TV** (Chromecast/AirPlay), tìm kiếm, yêu thích, xem tiếp.
@@ -19,7 +19,7 @@ Mở mục **⚙️ Cấu hình API & nguồn phát** trong app và dán TMDB AP
 (lấy miễn phí tại https://www.themoviedb.org/settings/api) — key chỉ lưu trên trình duyệt của bạn.
 Chưa nhập key, app dùng kho mẫu tích hợp sẵn theo đúng nguồn/thể loại, bấm phim vẫn phát ngay.
 
-App tự gọi `/genre/movie/list` và `/watch/providers/movie` (khu vực VN) để lấy đúng thể loại và mã nguồn
+App tự gọi `/genre/movie/list` và `/watch/providers/movie` (khu vực US, vì TMDB chưa có dữ liệu nhà cung cấp cho VN; nội dung vẫn tiếng Việt `language=vi-VN`) để lấy đúng thể loại và mã nguồn
 Netflix / Disney+ / HBO Max / Apple TV+, rồi kéo phim qua `discover/movie?language=vi-VN`.
 Khi bấm phim TMDB, app ưu tiên luồng hợp pháp khai trong `movies.json` ở thư mục gốc
 (`{"movies":[{"tmdbId":123,"src":"https://…/phim.m3u8","quality":2160,"sub":"https://…/vietsub.vtt"}]}`),
